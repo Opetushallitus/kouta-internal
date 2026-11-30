@@ -47,8 +47,7 @@ class HakuClient(val index: String, val client: ElasticClient)
       hakukohdeOids: Option[Set[HakukohdeOid]],
       haku: HakuIndexed
   ): Boolean =
-    if (tarjoajaOids.isEmpty && hakukohdeOids.isEmpty) true
-    else
+    (tarjoajaOids.isEmpty && hakukohdeOids.isEmpty) ||
       haku.hakukohteet.exists(hakukohde =>
         hakukohde.tila != Tallennettu && (
           tarjoajaOids.exists(oids =>
