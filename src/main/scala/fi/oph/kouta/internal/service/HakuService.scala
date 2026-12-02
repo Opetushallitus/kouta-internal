@@ -10,7 +10,7 @@ import fi.oph.kouta.internal.security.Authenticated
 import scala.concurrent.ExecutionContext.Implicits.global
 import scala.concurrent.Future
 
-class HakuService(hakuClient: HakuClient, hakukohderyhmaClient: HakukohderyhmaClient = new HakukohderyhmaClient) {
+class HakuService(hakuClient: HakuClient, hakukohderyhmaClient: HakukohderyhmaClient) {
   def get(oid: HakuOid)(implicit authenticated: Authenticated): Future[Haku] =
     hakuClient.getHaku(oid)
 
@@ -43,4 +43,4 @@ class HakuService(hakuClient: HakuClient, hakukohderyhmaClient: HakukohderyhmaCl
 
 }
 
-object HakuService extends HakuService(HakuClient, new HakukohderyhmaClient)
+object HakuService extends HakuService(HakuClient, HakukohderyhmaClient)

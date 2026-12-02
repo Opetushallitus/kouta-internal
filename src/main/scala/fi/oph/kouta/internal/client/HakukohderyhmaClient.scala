@@ -31,3 +31,6 @@ class HakukohderyhmaClient extends KoutaClient with Logging {
     }
   }
 }
+
+/** Yhteinen instanssi, jotta palvelut jakavat saman CAS-istunnon. */
+object HakukohderyhmaClient extends HakukohderyhmaClient

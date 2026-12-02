@@ -70,7 +70,7 @@ trait SwaggerFixture extends ScalatraFlatSpec {
       new ToteutusService(ToteutusClient)
     addServlet(new ToteutusServlet(toteutusService, SessionDAO), ToteutusPath)
 
-    val hakuService = new HakuService(HakuClient)
+    val hakuService = new HakuService(HakuClient, hakukohderyhmaClient)
     addServlet(new HakuServlet(hakuService, SessionDAO), HakuPath)
 
     val hakukohdeService = new HakukohdeService(

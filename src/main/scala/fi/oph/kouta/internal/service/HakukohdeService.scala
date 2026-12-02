@@ -82,4 +82,4 @@ class HakukohdeService(
   }
 }
 
-object HakukohdeService extends HakukohdeService(HakukohdeClient, HakuService, new HakukohderyhmaClient)
+object HakukohdeService extends HakukohdeService(HakukohdeClient, HakuService, HakukohderyhmaClient)
