@@ -159,6 +159,15 @@ class HakuSpec extends HakuFixture with AccessControlSpec {
     haut.map(_.oid) should contain theSameElementsAs providerHaut.map(_.oid)
   }
 
+  it should "return 500 if fetching hakukohderyhmä fails" in {
+    get(
+      s"$HakuPath/search?tarjoaja=$ChildOid&hakukohderyhmat=1.2.246.562.28.00000000099",
+      headers = Seq(defaultSessionHeader)
+    ) {
+      status should equal(500)
+    }
+  }
+
   it should "reject invalid group OIDs" in {
     get(s"$HakuPath/search?hakukohderyhmat=invalid", headers = Seq(defaultSessionHeader)) {
       status should equal(400)

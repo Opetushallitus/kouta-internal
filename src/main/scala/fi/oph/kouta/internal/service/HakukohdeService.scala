@@ -10,10 +10,8 @@ import fi.oph.kouta.internal.elasticsearch.HakukohdeClient
 import fi.oph.kouta.internal.security.Authenticated
 import fi.oph.kouta.logging.Logging
 
-import java.util.concurrent.TimeUnit
 import scala.concurrent.ExecutionContext.Implicits.global
-import scala.concurrent.duration.Duration
-import scala.concurrent.{Await, Future}
+import scala.concurrent.Future
 
 class HakukohdeService(
     hakukohdeClient: HakukohdeClient,
@@ -50,45 +48,28 @@ class HakukohdeService(
   ): Future[Seq[Hakukohde]] = {
     val checkHakuExists = hakuOid.fold(Future.successful(()))(hakuService.get(_).map(_ => ()))
     val withRootOikeus  = tarjoajaOids.exists(_.contains(rootOrganisaatioOid))
-    checkHakuExists
-      .flatMap(_ => OrganisaatioClient.asyncGetAllChildOidsFlat(tarjoajaOids))
-      .flatMap(oidsWithChilds => {
-
-        val hakukohderyhmanHakukohdeOids: Option[Set[HakukohdeOid]] = hakukohderyhmaOids match {
-          case None => None
-          case Some(oids) =>
-            Some(
-              Await
-                .result(
-                  Future.sequence(
-                    oids.map(oid =>
-                      hakukohderyhmaClient
-                        .getHakukohteet(oid)
-                    )
-                  ),
-                  Duration(5, TimeUnit.SECONDS)
-                )
-                .flatMap(_.toSet)
-            )
-        }
-
-        val hakukohteet = hakukohdeClient
-          .search(
-            hakuOid,
-            if (all) None else oidsWithChilds,
-            hakukohdeKoodiUri,
-            q,
-            createOikeusFn(withRootOikeus, oidsWithChilds),
-            hakukohderyhmanHakukohdeOids
-          )
-
-        for {
-          hk <- hakukohteet
-        } yield {
-          implicit val userOrdering: Ordering[Kielistetty] = Ordering.by(hk => (hk.get(Fi), hk.get(Sv), hk.get(En)))
-          hk.sortBy(h => h.organisaatioNimi)
-        }
-      })
+    for {
+      _              <- checkHakuExists
+      oidsWithChilds <- OrganisaatioClient.asyncGetAllChildOidsFlat(tarjoajaOids)
+      hakukohderyhmanHakukohdeOids <- hakukohderyhmaOids match {
+        case None => Future.successful(Option.empty[Set[HakukohdeOid]])
+        case Some(oids) =>
+          Future
+            .sequence(oids.toSeq.map(hakukohderyhmaClient.getHakukohteet))
+            .map(results => Some(results.flatten.toSet))
+      }
+      hk <- hakukohdeClient.search(
+        hakuOid,
+        if (all) None else oidsWithChilds,
+        hakukohdeKoodiUri,
+        q,
+        createOikeusFn(withRootOikeus, oidsWithChilds),
+        hakukohderyhmanHakukohdeOids
+      )
+    } yield {
+      implicit val userOrdering: Ordering[Kielistetty] = Ordering.by(hk => (hk.get(Fi), hk.get(Sv), hk.get(En)))
+      hk.sortBy(h => h.organisaatioNimi)
+    }
   }
 
   def findByOids(tarjoajaOids: Option[Set[OrganisaatioOid]], hakukohdeOids: Set[HakukohdeOid])(implicit

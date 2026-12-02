@@ -132,6 +132,15 @@ class HakukohdeSpec extends HakukohdeFixture with AccessControlSpec with Generic
     }
   }
 
+  it should "return 500 if fetching hakukohderyhmä fails" in {
+    get(
+      s"$HakukohdePath/search?hakukohderyhmat=$virheHakukohderyhmaOid",
+      headers = Seq(defaultSessionHeader)
+    ) {
+      status should equal(500)
+    }
+  }
+
   it should "return 404 if haku does not exist" in {
     get(s"$HakukohdePath/search?haku=${nonExistingHakuOid.s}", headers = Seq(defaultSessionHeader)) {
       status should equal(404)
