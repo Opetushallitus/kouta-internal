@@ -85,7 +85,7 @@ class HakuServlet(hakuService: HakuService, val sessionDAO: SessionDAO)
       |              type: string
       |          required: false
       |          description: Hakukohderyhmät, joiden hakukohteiden hakuja haetaan. Yhdistetään tarjoajarajaukseen TAI-ehdolla.
-      |          example: 1.2.246.562.28.00000000001,1.2.246.562.28.00000000002
+      |          example: [1.2.246.562.28.00000000001,1.2.246.562.28.00000000002]
       |        - in: query
       |          name: includeHakukohdeOids
       |          schema:
@@ -128,7 +128,9 @@ class HakuServlet(hakuService: HakuService, val sessionDAO: SessionDAO)
       case "false" => false
     }
 
-    logger.debug(s"Request: /haku/search | ataruId: ${ataruId} | tarjoaja: ${tarjoaja}")
+    logger.debug(
+      s"Request: /haku/search | ataruId: ${ataruId} | tarjoaja: ${tarjoaja} | hakukohderyhmat: ${hakukohderyhmat}"
+    )
 
     new AsyncResult() {
       override implicit def timeout: Duration = 5.minutes
