@@ -8,11 +8,13 @@ import org.json4s.jackson.JsonMethods.parse
 
 import scala.concurrent.ExecutionContext.Implicits.global
 import scala.concurrent.Future
+import scala.concurrent.duration.{DurationInt, FiniteDuration}
 
 class HakukohderyhmaClient extends KoutaClient with Logging {
-  override protected val loginParams: String       = "/auth/cas"
-  override protected val sessionCookieName: String = "ring-session"
-  override protected val serviceName: String       = urlProperties.url("hakukohderyhmapalvelu.service")
+  override protected val loginParams: String                    = "/auth/cas"
+  override protected val sessionCookieName: String              = "ring-session"
+  override protected val serviceName: String                    = urlProperties.url("hakukohderyhmapalvelu.service")
+  override protected def requestTimeout: Option[FiniteDuration] = Some(5.seconds)
 
   private implicit val formats = DefaultFormats
 
@@ -29,3 +31,6 @@ class HakukohderyhmaClient extends KoutaClient with Logging {
     }
   }
 }
+
+/** Yhteinen instanssi, jotta palvelut jakavat saman CAS-istunnon. */
+object HakukohderyhmaClient extends HakukohderyhmaClient

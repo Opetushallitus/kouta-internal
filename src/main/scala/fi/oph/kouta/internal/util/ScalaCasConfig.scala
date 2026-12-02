@@ -2,6 +2,9 @@ package fi.oph.kouta.internal.util
 
 import fi.vm.sade.javautils.nio.cas.CasConfig
 
+import java.util.concurrent.TimeUnit
+import scala.concurrent.duration.FiniteDuration
+
 object ScalaCasConfig {
   def apply(
       username: String,
@@ -11,10 +14,11 @@ object ScalaCasConfig {
       csrf: String,
       callerId: String,
       serviceUrlSuffix: String,
-      jSessionName: String
+      jSessionName: String,
+      requestTimeout: Option[FiniteDuration] = None
   ): CasConfig = {
 
-    new CasConfig.CasConfigBuilder(
+    val builder = new CasConfig.CasConfigBuilder(
       username,
       password,
       casUrl,
@@ -22,6 +26,8 @@ object ScalaCasConfig {
       csrf,
       callerId,
       serviceUrlSuffix
-    ).setJsessionName(jSessionName).build()
+    ).setJsessionName(jSessionName)
+    requestTimeout.foreach(t => builder.requestTimeout(TimeUnit.MILLISECONDS, t.toMillis))
+    builder.build()
   }
 }
