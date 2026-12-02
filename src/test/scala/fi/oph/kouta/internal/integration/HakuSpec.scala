@@ -152,6 +152,13 @@ class HakuSpec extends HakuFixture with AccessControlSpec {
     ) should be(empty)
   }
 
+  it should "ignore an empty hakukohderyhmat parameter" in {
+    val providerHaut = get[Seq[Haku]](s"$HakuPath/search?tarjoaja=$ChildOid", defaultSessionId)
+    val haut         = get[Seq[Haku]](s"$HakuPath/search?tarjoaja=$ChildOid&hakukohderyhmat=", defaultSessionId)
+    providerHaut should not be empty
+    haut.map(_.oid) should contain theSameElementsAs providerHaut.map(_.oid)
+  }
+
   it should "reject invalid group OIDs" in {
     get(s"$HakuPath/search?hakukohderyhmat=invalid", headers = Seq(defaultSessionHeader)) {
       status should equal(400)

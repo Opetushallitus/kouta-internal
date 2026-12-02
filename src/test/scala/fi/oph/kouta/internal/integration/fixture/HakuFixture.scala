@@ -19,11 +19,15 @@ trait HakuFixture extends KoutaIntegrationSpec {
         new HakuClient("haku-kouta", TempElasticClient.client),
         new HakukohderyhmaClient {
           override def getHakukohteet(oid: HakukohderyhmaOid): Future[Seq[HakukohdeOid]] =
-            Future.successful(oid.toString match {
-              case "1.2.246.562.28.00000000001" => Seq(HakukohdeOid("1.2.246.562.20.00000000000000000001"))
-              case "1.2.246.562.28.00000000002" => Seq(HakukohdeOid("1.2.246.562.20.00000000000000000003"))
-              case _                            => Seq.empty
-            })
+            oid.toString match {
+              case "1.2.246.562.28.00000000001" =>
+                Future.successful(Seq(HakukohdeOid("1.2.246.562.20.00000000000000000001")))
+              case "1.2.246.562.28.00000000002" =>
+                Future.successful(Seq(HakukohdeOid("1.2.246.562.20.00000000000000000003")))
+              case "1.2.246.562.28.00000000099" =>
+                Future.failed(new RuntimeException(s"Hakukohderyhmäpalvelu failed for oid: $oid"))
+              case _ => Future.successful(Seq.empty)
+            }
         }
       ),
       sessionDAO

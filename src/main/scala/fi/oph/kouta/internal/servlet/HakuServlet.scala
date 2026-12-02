@@ -118,7 +118,10 @@ class HakuServlet(hakuService: HakuService, val sessionDAO: SessionDAO)
     val tarjoaja: Option[Set[OrganisaatioOid]] =
       multiParams.get("tarjoaja").map(_.filter(_.nonEmpty).flatMap(_.split(",")).map(OrganisaatioOid).toSet)
     val hakukohderyhmat: Option[Set[HakukohderyhmaOid]] =
-      multiParams.get("hakukohderyhmat").map(_.filter(_.nonEmpty).flatMap(_.split(",")).map(HakukohderyhmaOid).toSet)
+      multiParams
+        .get("hakukohderyhmat")
+        .map(_.flatMap(_.split(",")).filter(_.nonEmpty).map(HakukohderyhmaOid).toSet)
+        .filter(_.nonEmpty)
     val vuosi = params.getAs[Int]("vuosi")
     val includeHakukohdeOids = params.get("includeHakukohdeOids").exists {
       case "true"  => true
