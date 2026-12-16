@@ -117,7 +117,10 @@ class HakukohdeServlet(hakukohdeService: HakukohdeService, val sessionDAO: Sessi
     val tarjoaja: Option[Set[OrganisaatioOid]] =
       multiParams.get("tarjoaja").map(_.filter(_.nonEmpty).flatMap(_.split(",")).map(OrganisaatioOid).toSet)
     val hakukohderyhmaOids: Option[Set[HakukohderyhmaOid]] =
-      multiParams.get("hakukohderyhmat").map(_.filter(_.nonEmpty).flatMap(_.split(",")).map(HakukohderyhmaOid).toSet)
+      multiParams
+        .get("hakukohderyhmat")
+        .map(_.flatMap(_.split(",")).filter(_.nonEmpty).map(HakukohderyhmaOid).toSet)
+        .filter(_.nonEmpty)
     val hakukohdeKoodi = params.get("hakukohdeKoodiUri").map(KoodiUri)
     val q              = params.get("q")
     val all = params.get("all").exists {

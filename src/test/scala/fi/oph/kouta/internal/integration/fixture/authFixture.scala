@@ -12,7 +12,14 @@ class HakukohderyhmaClientMock() extends HakukohderyhmaClient {
   override def getHakukohteet(oid: HakukohderyhmaOid): Future[Seq[HakukohdeOid]] = {
     oid match {
       case HakukohderyhmaOid("testOid") => Future.successful(Seq())
-      case _                            => throw new RuntimeException(s"Hakukohderyhmas not found for oid: $oid")
+      case HakukohderyhmaOid("1.2.246.562.28.00000000001") =>
+        Future.successful(Seq(HakukohdeOid("1.2.246.562.20.00000000000000000002")))
+      case HakukohderyhmaOid("1.2.246.562.28.00000000002") =>
+        Future.successful(
+          Seq(HakukohdeOid("1.2.246.562.20.00000000000000000001"), HakukohdeOid("1.2.246.562.20.00000000000000000003"))
+        )
+      case HakukohderyhmaOid("1.2.246.562.28.00000000003") => Future.successful(Seq())
+      case _                                               => Future.failed(new RuntimeException(s"Hakukohderyhmas not found for oid: $oid"))
     }
   }
 }

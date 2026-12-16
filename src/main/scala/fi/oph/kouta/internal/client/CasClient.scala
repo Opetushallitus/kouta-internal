@@ -12,6 +12,7 @@ import org.json4s.jackson.JsonMethods.{compact, render}
 import java.util.concurrent.CompletableFuture
 import scala.compat.java8.FutureConverters.toScala
 import scala.concurrent.Future
+import scala.concurrent.duration.FiniteDuration
 
 object CasClient {
   type KoutaResponse[T] = Either[(Int, String), T]
@@ -24,6 +25,9 @@ abstract class KoutaClient extends KoutaJsonFormats with Logging with CallerId {
   protected val sessionCookieName: String
   protected val serviceName: String
 
+  /** Pyyntökohtainen aikaraja; None = java-cas:n oletus (ei aikarajaa). */
+  protected def requestTimeout: Option[FiniteDuration] = None
+
   lazy protected val client: SadeCasClient = {
     val config = KoutaConfigurationFactory.configuration.clientConfiguration
     CasClientBuilder.build(
@@ -35,7 +39,8 @@ abstract class KoutaClient extends KoutaJsonFormats with Logging with CallerId {
         callerId,
         callerId,
         loginParams,
-        sessionCookieName
+        sessionCookieName,
+        requestTimeout
       )
     )
   }
