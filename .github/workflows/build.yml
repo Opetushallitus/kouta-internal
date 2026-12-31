@@ -14,13 +14,18 @@ on:
       image-tag:
         type: string
         description: image tag to use for deployment
+  # Change main to the repository's default branch. Keep push if CI should
+  # also run after merging; pull_request and merge_group cover pre-merge CI.
   push:
+    branches: [master]
     paths-ignore:
-      - '**.md'
+      - "**.md"
+  pull_request:
+  merge_group:
 
 permissions:
-  id-token: write   # This is required for requesting the JWT
-  contents: read    # This is required for actions/checkout read
+  id-token: write # This is required for requesting the JWT
+  contents: read # This is required for actions/checkout read
   security-events: write # Required for trivy results
   packages: read
 
@@ -34,9 +39,9 @@ jobs:
       - name: Set up JDK 21
         uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
         with:
-          java-version: '21'
-          distribution: 'corretto'
-          cache: 'maven'
+          java-version: "21"
+          distribution: "corretto"
+          cache: "maven"
 
       - uses: szenius/set-timezone@1f9716b0f7120e344f0c62bb7b1ee98819aefd42 # v2.0
         with:
@@ -72,10 +77,10 @@ jobs:
     needs: test-and-build
     uses: Opetushallitus/.github/.github/workflows/push-scan-java-ecr.yml@5b292079aefb2b8baea7d3d8744e969bf18498e7 # main
     with:
-      application: 'kouta-internal'
-      base-image: 'baseimage-fatjar-openjdk21:master'
-      configfolder: 'src/main/resources/*'
-      jarfile: 'kouta-internal-*-with-dependencies'
+      application: "kouta-internal"
+      base-image: "baseimage-fatjar-openjdk21:master"
+      configfolder: "src/main/resources/*"
+      jarfile: "kouta-internal-*-with-dependencies"
       type: jar
     secrets:
       AWS_UTILITY_ROLE_ARN: ${{ secrets.AWS_ROLE_ARN }}
@@ -85,6 +90,6 @@ jobs:
     needs: [test-and-build, push-container]
     uses: Opetushallitus/.github/.github/workflows/deploy-from-ecr-to-ecs.yml@5b292079aefb2b8baea7d3d8744e969bf18498e7 # main
     with:
-      application: 'kouta-internal'
+      application: "kouta-internal"
       environment: ${{ inputs.environment }}
       image-tag: ${{ inputs.image-tag }}
