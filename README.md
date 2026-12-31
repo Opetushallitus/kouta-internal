@@ -35,9 +35,9 @@ docker build --tag koutainternal-postgres .
 
 Riittää ajaa kerran, mutta image täytyy buildata uudelleen jos `postgresql/docker`-hakemiston tiedostot muuttuvat (esim. pg_cron-konfiguraatio).
 
-Kopioi lokaalia kehitystä varten konfiguraatiotiedosto '/src/test/resources/dev-vars.template.yml' -> '/src/test/resources/dev-vars.yml'. Dev-vars.yml on ignoroitu Gitissä ettei salasanat valu repoon.
+Kopioi lokaalia kehitystä varten `src/test/resources/dev-vars.template.yml` -> `src/test/resources/dev-vars.yml`. `dev-vars.yml` on ignoroitu Gitissä, jotta salasanat eivät päädy repoon. Asetuksia voi muuttaa muokkaamalla `dev-vars.yml`-tiedostoa ja käynnistämällä sovelluksen uudelleen.
 
-Asetuksia voi muuttaa muokkaamalla '/src/test/resources/dev-vars.yml'-tiedostoa, tai ainakin luulen näin, koska kouta-backendissa on vastaava rakenne. Kunhan joku selvittää konfig-tiedoston toiminnan, toivottavasti päivittää myös tämän osion.
+Lokaalin HTTP-palvelimen portti voi asettaa erikseen JVM-parametrilla `-Dkouta-internal.port` (oletus `8098`).
 
 ### Migraatiot
 
@@ -71,7 +71,9 @@ Lokaalin postgres-kannan voi käynnistää dockerilla (sen jälkeen kun kouta-in
 docker run --rm --name koutainternal-db -p 5476:5432 -e POSTGRES_USER=postgres -e POSTGRES_PASSWORD=ophoph -d koutainternal-postgres
 ```
 
-Tämän jälkeen käynnistä Ideassa embeddedJettyLauncher.scala (right-click -> Run). Tämä käynnistää samalla postgresql kontin. Sovellus käynnistyy porttiin 8098 ja Swagger löytyy osoitteesta `http://localhost:8098/kouta-internal/swagger`.
+Tämän jälkeen käynnistä Ideassa embeddedJettyLauncher.scala (right-click -> Run). Tämä käynnistää samalla postgresql kontin. Sovellus käynnistyy porttiin 8098 ja Swagger löytyy osoitteesta `http://localhost:8098/kouta-internal/swagger`. Lokaalin HTTP-palvelimen portti voi asettaa erikseen JVM-parametrilla `-Dkouta-internal.port` (oletus `8098`).
+
+Asetuksia voi muuttaa muokkaamalla `dev-vars.yml`-tiedostoa ja käynnistämällä sovelluksen uudelleen.
 
 ## Testien ajaminen
 
